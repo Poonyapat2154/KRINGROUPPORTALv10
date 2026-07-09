@@ -1,0 +1,1 @@
+{% extends 'base.html' %}{% block title %}Activity Log{% endblock %}{% block content %}<div class="card">{% for a in activities %}<p>• {{a.text}}<br><small class="muted">{{a.created_at.strftime('%d/%m/%Y %H:%M')}}</small></p>{% endfor %}</div>{% endblock %}

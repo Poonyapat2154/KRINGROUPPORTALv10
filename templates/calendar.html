@@ -1,0 +1,61 @@
+{% extends 'base.html' %}
+{% block title %}Calendar{% endblock %}
+{% block content %}
+<div class="card calendar-page-card">
+  <div class="calendar-header-row">
+    <div>
+      <h2 class="calendar-title">{{ month_name }} {{ year }}</h2>
+      <p class="muted">Project deadlines and Thai public holidays</p>
+    </div>
+    <div class="calendar-actions">
+      <a class="btn btn-outline" href="{{ url_for('calendar_page', year=prev_y, month=prev_m) }}">‹ Previous</a>
+      <a class="btn btn-blue" href="{{ url_for('calendar_page') }}">Today</a>
+      <a class="btn btn-outline" href="{{ url_for('calendar_page', year=next_y, month=next_m) }}">Next ›</a>
+    </div>
+  </div>
+
+  <table class="calendar calendar-large">
+    <tr>
+      {% for d in ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'] %}
+      <th>{{ d }}</th>
+      {% endfor %}
+    </tr>
+    {% for w in weeks %}
+    <tr>
+      {% for d in w %}
+      <td class="{% if not d.current %}dim{% endif %} {% if d.today %}today{% endif %} {% if d.holiday %}holiday{% endif %}">
+        <div class="day-number">{{ d.day }}</div>
+        {% if d.holiday %}
+          <span class="holiday-name">{{ d.holiday }}</span>
+        {% endif %}
+        {% for p in projects %}
+          {% if p.end_date == d.date %}
+            <a class="calendar-event" href="{{ url_for('project_detail', id=p.id) }}">📌 {{ p.project_name }}</a>
+          {% endif %}
+        {% endfor %}
+      </td>
+      {% endfor %}
+    </tr>
+    {% endfor %}
+  </table>
+</div>
+
+<div class="grid two" style="margin-top:18px">
+  <div class="card">
+    <h3>Project Deadlines This Month</h3>
+    {% for p in projects %}
+      <p><b>{{ p.project_name }}</b><br><span class="muted">{{ p.contract_number }} — {{ p.end_date.strftime('%d/%m/%Y') }}</span></p>
+    {% else %}
+      <p class="muted">No project deadlines this month.</p>
+    {% endfor %}
+  </div>
+  <div class="card">
+    <h3>Thai Holidays This Month</h3>
+    {% for d,n in holidays %}
+      <p>• {{ d.strftime('%d/%m/%Y') }} — {{ n }}</p>
+    {% else %}
+      <p class="muted">No Thai public holidays this month.</p>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}
